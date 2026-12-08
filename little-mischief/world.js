@@ -1,16 +1,13 @@
-/* Little Mischief — dependency-free, original 2.5D town renderer.
- * Data and geometry are deliberately separate from story content so a later
- * Claude Code pass can replace this foundation with an asset-backed renderer.
- */
+
 (function(){
   'use strict';
   const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  // Which story content this build includes (dist/content.js). With no file, everything is included, as before.
-  const CONTENT=window.MischiefContent||{chapter2:true,draftLines:true,draftRehearsal:true};
+  
+  const CONTENT=window.MischiefContent||{chapter2:false,draftLines:false,draftRehearsal:false};
   const CHAPTER2_PLACES=['history2','rides','council'];
-  // Canvas lettering uses the same font list as the page, so it never falls back to a serif face.
+  
   const FONT='"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif';
-  // The history mural is painted on the plaza as one road with three stops, matching the three history cards.
+  
   const MURAL={road:[[-15.4,8.7],[-12.7,7.5],[-9,8],[-5.5,9],[-3.2,8.3]],
     stops:[{x:-12.7,z:7.5,label:'1947',color:'#f1b36e'},{x:-9,z:8,label:'MAY 1961',color:'#e78f80'},{x:-5.5,z:9,label:'1961',color:'#b4dac0'}]};
   const scene={
@@ -29,7 +26,7 @@
     ],
     trees:[[-32,13,1.2],[-35,25,1.1],[-7,34,1.3],[6,32,1.1],[36,-10,1.2],[33,31,1.2],[52,26,1.4],[-55,15,1.1],[-61,30,1.4],[58,-21,1.3],[-27,-31,1.1],[30,-34,1.1]],
     benches:[[-13,18,0],[11,19,0],[-32,9,Math.PI/2],[31,10,Math.PI/2]],
-    // Street furniture around the plaza, to bring the town closer to the title art. All scenery: none of it blocks walking.
+    
     lamps:[[-7,-4],[7,-4.5],[-14,13.5],[4.5,12.5],[-21,0],[21,1.5],[3,25],[-11,26],[-26,-14],[27,-12]],
     planters:[[-25,4],[25,-3],[-6.5,-12.5],[6,-12.5],[-13,22.5],[13,22],[-27,30],[27,30]],
     moreTrees:[[-27,-24,1],[26,24,1.1],[-28,22,.9],[29,-25,1]],
@@ -42,8 +39,8 @@
       {id:'neighbor',name:'Ari',x:34,z:22,color:'#7e9b79',hair:'#3c363d',skin:'#dbab78',wander:true,places:[[34,22],[1.8,18.2],[9.6,7.8]]},
       {id:'elder',name:'Em',x:-34,z:12,color:'#9184ad',hair:'#e6d9c1',skin:'#ad7e63',wander:true,places:[[-34,12],[-1.5,19.5],[11.8,5.8]]}
     ],
-    // Four more neighbors who join at the bus stop. With Pip, Ari and Em they are the ending's seven new allies.
-    // They are scenery: they cannot be talked to and do not block walking.
+    
+    
     crowd:[
       {id:'crowd1',name:'',x:4.4,z:6.4,color:'#e3a64e',hair:'#2d2a2e',skin:'#8f5a45',sign:true},
       {id:'crowd2',name:'',x:7.9,z:9,color:'#5f8fb1',hair:'#6b4a35',skin:'#e0b38f'},
@@ -56,11 +53,7 @@
       {id:'chant',name:'Chant Forge',x:-2,z:15,icon:'♫'},
       {id:'poster',name:'Poster Press',x:-17,z:-7,icon:'✎'},
       {id:'rally',name:'The Last Bus',x:8,z:4,icon:'☀'},
-      {id:'billboard',name:'Mayor Blustermore',x:16,z:-26,icon:'!'},
-      // Chapter 2 places: the boycott mural at The Stacks, Ari's ride-share board, and the council chamber at City Hall.
-      {id:'history2',name:'Montgomery boycott mural',x:-22,z:22.5,icon:'✷'},
-      {id:'rides',name:'Ride-share board',x:15.5,z:3.6,icon:'⇄'},
-      {id:'council',name:'Council chamber',x:0,z:-31,icon:'⚖'}
+      {id:'billboard',name:'Mayor Blustermore',x:16,z:-26,icon:'!'}
     ]
   };
   class TownWorld{
@@ -77,8 +70,8 @@
     resize(){const r=this.canvas.getBoundingClientRect();this.w=r.width||1024;this.h=r.height||720;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0)}
     initEvents(){
       window.addEventListener('resize',()=>this.resize());
-      // Walking keys work even when a top-bar button still has focus from a click. Space and Enter are left
-      // alone there so they press the button, and nothing is handled inside panels or form fields.
+      
+      
       window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(this.paused||!this.started||e.target.closest?.('input,select,textarea,.modal'))return;if(e.target.closest?.('button')&&(key===' '||key==='enter'))return;if(['arrowup','arrowdown','arrowleft','arrowright',' ','q','r','e'].includes(e.key.toLowerCase()))e.preventDefault();this.keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='e'&&!e.repeat)this.tryInteract()});
       window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));
       window.addEventListener('blur',()=>{this.keys.clear();this.mobileMove=null;this.mobileRotate=0;this.walkTarget=null});
@@ -91,10 +84,10 @@
     setState(data){this.walkTarget=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
     setStep(step){this.step=step}
     getPlayer(){return scene.people[0]}
-    // Pip, Ari and Em are at home until the chant is made, then with Jo, then at the bus stop from the poster on.
+    
     placePeople(){const stage=this.step>=5?2:this.step>=4?1:0;for(const p of scene.people)if(p.places){p.x=p.places[stage][0];p.z=p.places[stage][1]}}
     crowd(){return this.step>=5?scene.crowd:[]}
-    // Which painted mural stop the player is standing on, or -1.
+    
     muralStopAt(){const pl=scene.people[0];return MURAL.stops.findIndex(s=>Math.hypot(pl.x-s.x,pl.z-s.z)<1.25)}
     canStand(x,z){if(x< -78||x>78||z< -70||z>68)return false;for(const b of scene.buildings)if(Math.abs(x-b.x)<b.w/2+.8&&Math.abs(z-b.z)<b.d/2+.8)return false;return true}
     camera(){
@@ -107,23 +100,23 @@
     poly(points,fill,stroke,width=1){const c=this.ctx;const ps=points.map(p=>this.project(...p));if(ps.some(p=>!p))return; c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(const p of ps.slice(1))c.lineTo(p.x,p.y);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
     line(points,color,width=2){const ps=points.map(p=>this.project(...p));if(ps.some(p=>!p))return;const c=this.ctx;c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(const p of ps.slice(1))c.lineTo(p.x,p.y);c.lineWidth=width;c.strokeStyle=color;c.stroke()}
     rect(x1,z1,x2,z2,fill,y=0){this.poly([[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2]],fill)}
-    // The sky moves toward evening through chapter 2, and it is dusk when the pilot bus runs.
+    
     skyTop(){return this.step>=14?'#e9a27f':this.step>=7?'#b9d3cf':'#9ed5d4'}
     ground(){
       const c=this.ctx,g=c.createLinearGradient(0,0,0,this.h);g.addColorStop(0,this.skyTop());g.addColorStop(.5,this.step>=14?'#ecd3b4':'#d8e2c2');g.addColorStop(1,'#d0c5a0');c.fillStyle=g;c.fillRect(0,0,this.w,this.h);
       this.rect(-150,-150,150,150,'#a3bc91');
-      // Roads, civic plaza, walkable market street, and quiet residential blocks.
+      
       this.rect(-85,-6,85,6,'#9aaca9',.012);this.rect(-6,-85,6,85,'#9aaca9',.013);
       this.rect(-32,-33,32,40,'#e9d7b4',.024);this.rect(-70,29,72,37,'#a7aeaa',.013);
       this.rect(-68,-23,-37,-3,'#d7c19f',.025);this.rect(36,-24,69,-4,'#d5c1a1',.025);
       this.rect(-12,-14,12,27,'#d3b995',.027);
-      // Subtle walkable cobble pattern at human scale, not giant repeated fish-scale paving.
+      
       for(let x=-30;x<=30;x+=3.1)for(let z=-31;z<=38;z+=2.6){
         const n=Math.sin(x*9.7+z*6.3);const col=n>.45?'#ead2aa':n<-.45?'#e2c9a6':'#f0dbb8';
         this.poly([[x+.15,.032,z+.12],[x+2.9,.032,z+.12],[x+2.9,.032,z+2.3],[x+.15,.032,z+2.3]],col,'#d3bd9c65',.5);
       }
       for(let x=-85;x<85;x+=10){this.line([[x,.045,-6],[x+3,.045,-6]],'#f6e6c250',2);this.line([[x,.045,6],[x+3,.045,6]],'#f6e6c250',2)}
-      // Garden path and park border.
+      
       this.rect(-38,20,-8,52,'#a1c497',.03);this.rect(-34,25,-12,49,'#8faf7f',.04);
       this.rect(-24,25,-21,49,'#e6d9ba',.05);
       this.rect(-32,36,-12,39,'#e6d9ba',.05);
@@ -139,7 +132,7 @@
       }
       for(const s of MURAL.stops){const ring=[];for(let k=0;k<14;k++){const a=k/14*TAU;ring.push([s.x+Math.cos(a)*1.25,y+.012,s.z+Math.sin(a)*1.25])}this.poly(ring,s.color,'#253f44',2)}
     }
-    // An upright box, drawn from the sides the camera can see and then its top.
+    
     box(x1,z1,x2,z2,y1,y2,side,top,stroke='#33474a66'){
       const c=this.cam.c;
       if(c.z<z1)this.poly([[x2,y1,z1],[x1,y1,z1],[x1,y2,z1],[x2,y2,z1]],side,stroke);
@@ -159,7 +152,7 @@
       this.poly([[-17.5,1,z],[-14.3,1,z],[-14.3,1.95,z],[-17.5,1.95,z]],'#183f46','#f0dba7',2);
       const p=this.project(-15.9,1.48,z+.02);if(p)this.drawScreenText(p.x,p.y,'HISTORY MURAL',clamp(p.scale*.27,9,15),'#fff2d0');
     }
-    // Ms. Dot's print yard: a drying line with one sheet in each ink, and a work table with the press.
+    
     pressLine(){
       const z=-8.9;for(const x of [-21.6,-14.4])this.line([[x,0,z],[x,3.4,z]],'#6d5d4b',5);
       this.line([[-21.6,3.3,z],[-14.4,3.3,z]],'#536267',2);
@@ -172,7 +165,7 @@
       this.line([[-19.7,1.7,-7.4],[-19.1,2.2,-7.4]],'#253f44',3);
       this.box(-19.4,-7.6,-18.9,-7,1.2,1.32,'#f3e7cc','#fff8e6');
     }
-    // Jo's corner: a banner, a soapbox, a microphone stand and two bucket drums.
+    
     chantBanner(){
       const z=12.6;for(const x of [-4.8,.8])this.line([[x,0,z],[x,3.6,z]],'#6d5d4b',5);
       this.poly([[-4.8,2.6,z],[.8,2.6,z],[.8,3.5,z],[-4.8,3.5,z]],'#183f46','#f0dba7',2);
@@ -218,14 +211,14 @@
           this.wallRect(b,f.side,.37,.63,2.8,3.25,b.trim);
         }
       });
-      // Slight overhanging pitched roof, ridge parallel to Z.
+      
       const over=.58,rise=b.type==='civic'?3.4:2.4;
       this.poly([[x1-over,h,z1-over],[x1-over,h,z2+over],[b.x,h+rise,z2+over],[b.x,h+rise,z1-over]],b.roof,'#3c4d5350');
       this.poly([[b.x,h+rise,z1-over],[b.x,h+rise,z2+over],[x2+over,h,z2+over],[x2+over,h,z1-over]],b.roof,'#3c4d5350');
       this.line([[b.x,h+rise,z1-over],[b.x,h+rise,z2+over]],'#f3e0c681',2);
       const portal=this.project(b.x,h+rise+.18,b.z);if(portal&&b.type==='civic')this.drawScreenText(portal.x,portal.y,'✷',clamp(portal.scale*1.9,13,34),'#f1d386');
       if(b.type==='shop'||b.type==='civic')this.drawAwning(b);
-      // Layered flower boxes outside window bases.
+      
       if(b.type!=='factory')for(const side of [b.front])for(const u of [.2,.8]){const p=this.project(...this.wallCoords(b,side,u,3));if(p&&p.depth>0){const r=clamp(p.scale*.1,2,9);this.ctx.fillStyle='#466b50';this.ctx.beginPath();this.ctx.ellipse(p.x,p.y,r*2,r*.6,0,0,TAU);this.ctx.fill();for(let j=-1;j<=1;j++){this.ctx.fillStyle=j===0?'#f7b98b':'#e6d7ed';this.ctx.beginPath();this.ctx.arc(p.x+j*r*.8,p.y-r*.6,r*.48,0,TAU);this.ctx.fill()}}}
     }
     drawAwning(b){
@@ -238,7 +231,7 @@
       for(const [dx,dy,scale,col] of [[-.65,.4,.85,'#5e9b76'],[.7,-.1,.88,'#77af7b'],[0,-.48,1.03,'#8ac291'],[.08,.38,.78,'#a0c998']]){c.beginPath();c.fillStyle=col;c.arc(top.x+dx*r,top.y+dy*r,r*scale,0,TAU);c.fill()}
       for(let i=0;i<7;i++){const a=i*2.4;const xx=top.x+Math.cos(a)*r*.9,yy=top.y+Math.sin(a)*r*.8;c.fillStyle=i%2?'#e4ce80':'#f6db9c';c.beginPath();c.arc(xx,yy,clamp(r*.10,1,7),0,TAU);c.fill()}
     }
-    // A street lamp with a warm lantern and a hanging basket of flowers.
+    
     lamp(x,z){const c=this.ctx;this.line([[x,0,z],[x,4.3,z]],'#2f4a50',4);this.line([[x,4.15,z],[x+.75,4.15,z]],'#2f4a50',3);
       const head=this.project(x,4.45,z);if(!head)return;const r=clamp(head.scale*.2,2.5,11);
       c.save();c.globalAlpha=this.step>=14?.6:.35;c.fillStyle='#fff1c4';c.beginPath();c.arc(head.x,head.y,r*(this.step>=14?2.8:2.1),0,TAU);c.fill();c.restore();
@@ -248,7 +241,7 @@
       c.fillStyle='#5f8a5a';c.beginPath();c.ellipse(bask.x,bask.y,b*1.3,b*.8,0,0,TAU);c.fill();
       for(const [dx,dy,col] of [[-1,-.4,'#e88aa6'],[0,-.8,'#f4f0f6'],[1,-.4,'#c9a3df'],[-.5,.3,'#e88aa6'],[.6,.35,'#f7c1d0']]){c.fillStyle=col;c.beginPath();c.arc(bask.x+dx*b,bask.y+dy*b,b*.45,0,TAU);c.fill()}
     }
-    // A raised planter of flowers, like the beds on the title screen.
+    
     planter(x,z){const c=this.ctx;this.box(x-.85,z-.85,x+.85,z+.85,0,.65,'#b8a58b','#8faf7f','#6d5d4b66');
       const top=this.project(x,.75,z);if(!top)return;const f=clamp(top.scale*.12,1.5,7);
       const cols=['#e88aa6','#c9a3df','#f4f0f6','#9fc4e8','#e88aa6','#f7c1d0','#c9a3df'];
@@ -264,46 +257,34 @@
     billboard(){const x=16,z=-26;this.line([[x-3,0,z],[x-3,8,z]],'#515c60',9);this.line([[x+3,0,z],[x+3,8,z]],'#515c60',9);this.poly([[x-5,7,z],[x+5,7,z],[x+5,13,z],[x-5,13,z]],'#e9c777','#374e50');const p=this.project(x,10.5,z);if(!p)return;const c=this.ctx,r=clamp(p.scale*2.1,10,75);
       c.save();c.fillStyle='#e78458';c.beginPath();c.ellipse(p.x,p.y-r*.06,r*.95,r*.9,0,0,TAU);c.fill();c.fillStyle='#eec26d';c.beginPath();c.ellipse(p.x,p.y-r*.75,r*1.05,r*.32,-.18,0,TAU);c.fill();c.fillStyle='#21353c';for(const dx of [-.35,.35]){c.beginPath();c.arc(p.x+dx*r,p.y-r*.07,r*.075,0,TAU);c.fill()}c.lineWidth=Math.max(2,r*.09);c.strokeStyle='#8b4739';c.beginPath();c.arc(p.x,p.y+r*.12,r*.36,.05,3.05);c.stroke();c.restore();
       const s=this.project(x,6.4,z);if(s)this.drawScreenText(s.x,s.y,this.billboardText(),clamp(s.scale*.29,10,19),'#f5db91')}
-    // Without the draft lines the billboard keeps its FOUNDATIONv11 slogans.
-    billboardText(){if(!CONTENT.draftLines)return this.rally?'UNAUTHORIZED FUN!':'ORDER IS GREAT!';return this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
-    // A printed poster: a sheet in the chosen ink with a bus and lines of lettering. Drawn flat on a wall or post.
+    
+    billboardText(){return this.rally?'UNAUTHORIZED FUN!':'ORDER IS GREAT!';
+}
+    
     posterSheet(x1,x2,y1,y2,z){const ink=this.ink||'#ffce76';this.poly([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],ink,'#253f44',1.5);
       const w=x2-x1,h=y2-y1;this.poly([[x1+w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.85,z+.005],[x1+w*.3,y1+h*.85,z+.005]],'#2f5560');
       for(const f of [.42,.3,.18])this.line([[x1+w*.18,y1+h*f,z+.005],[x2-w*.18,y1+h*f,z+.005]],'#253f44',1.6)}
     postersUp(){if(!this.poster)return;this.posterSheet(-23.6,-22.4,1.2,2.6,-9.96);this.posterSheet(19.4,20.6,1.3,2.7,-10.96);this.posterSheet(.35,1.25,1,2.1,12.65)}
-    // The official timetable at the shelter. The bus is still cancelled; the ending says so.
+    
     timetable(){const x=12.4,z=3.1;this.line([[x,0,z],[x,2.6,z]],'#45656e',4);this.poly([[x-.75,1.7,z],[x+.75,1.7,z],[x+.75,2.6,z],[x-.75,2.6,z]],'#f6f1e2','#45656e',1.5);
-      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02),run=this.step>=13;if(p&&q){this.drawScreenText(p.x,p.y,run?'EVENING BUS':'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,run?'PILOT 7:15':'CANCELLED',clamp(q.scale*.2,7,13),run?'#2e7d57':'#bc594f')}}
-    // A painted sign at The Stacks for the second mural, from chapter 2 on.
-    boycottSign(){if(this.step<7)return;const z=23.3;for(const x of [-24.4,-19.6])this.line([[x,0,z],[x,1.5,z]],'#6d5d4b',4);
-      this.poly([[-24.7,1.1,z],[-19.3,1.1,z],[-19.3,2.2,z],[-24.7,2.2,z]],'#183f46','#f0dba7',2);
-      const p=this.project(-22,1.65,z+.02);if(p)this.drawScreenText(p.x,p.y,'BUS BOYCOTT 1955–56',clamp(p.scale*.24,8,14),'#fff2d0')}
-    // Ari's ride-share board: a cork board that fills up with ride cards once the riders are matched.
-    rideBoard(){if(this.step<7)return;const x=15.5,z=3;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,2.6,z]],'#6d5d4b',4);
-      this.poly([[x-1.5,1.3,z],[x+1.5,1.3,z],[x+1.5,2.6,z],[x-1.5,2.6,z]],'#c89a63','#6d5d4b',2);
-      const cards=this.step>=9?8:2,cols=['#ffce76','#b4dac0','#e78f80','#f6f1e2'];
-      for(let i=0;i<cards;i++){const cx=x-1.15+(i%4)*.72,cy=i<4?2.05:1.5;this.poly([[cx,cy,z+.01],[cx+.5,cy,z+.01],[cx+.5,cy+.4,z+.01],[cx,cy+.4,z+.01]],cols[i%4])}
-      const p=this.project(x,2.95,z);if(p)this.drawScreenText(p.x,p.y,'RIDE BOARD',clamp(p.scale*.24,8,14),'#fdf4d7')}
-    // A standing sign outside City Hall for the council meeting, and the result after the vote.
-    councilSign(){if(this.step<6||!CONTENT.chapter2)return;const x=5,z=-31.6;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,1.9,z]],'#6d5d4b',4);
-      this.poly([[x-1.5,.75,z],[x+1.5,.75,z],[x+1.5,2,z],[x-1.5,2,z]],'#fff5d9','#305057',2);
-      const p=this.project(x,1.38,z+.02);if(p){const s=clamp(p.scale*.22,8,13),done=this.step>=13;this.drawScreenText(p.x,p.y-s*.62,done?'PILOT BUS':'PUBLIC',s,done?'#2e7d57':'#bc594f');this.drawScreenText(p.x,p.y+s*.62,done?'APPROVED':'COMMENT',s,done?'#2e7d57':'#bc594f')}}
-    // The pilot evening bus waiting at the stop once it runs.
-    // shortcut: the bus is scenery and does not block walking; make it solid only if canStand learns about chapters without breaking saved positions.
-    pilotBus(){if(this.step<14)return;const x1=2.6,x2=13.4,z1=-1.6,z2=.9,c=this.cam.c;
-      this.rect(x1-.2,z1-.2,x2+.4,z2+.5,'#3a463e30',.04);
-      this.box(x1,z1,x2,z2,.5,3.3,'#f2b74e','#f6e6c2','#253f44aa');
-      if(c.z>z2)for(let x=x1+1;x<x2-1;x+=1.6)this.poly([[x,1.8,z2+.02],[x+1.2,1.8,z2+.02],[x+1.2,2.9,z2+.02],[x,2.9,z2+.02]],'#638e9e','#284c55',1);
-      for(const x of [x1+1.8,x2-1.8])for(const z of [z1,z2]){const w=this.project(x,.5,z);if(w){const r=clamp(w.scale*.5,3,24);this.ctx.fillStyle='#2b3438';this.ctx.beginPath();this.ctx.arc(w.x,w.y,r,0,TAU);this.ctx.fill()}}
-      const p=this.project((x1+x2)/2,1.2,z2+.05);if(p&&c.z>z2)this.drawScreenText(p.x,p.y,'PILOT ROUTE · 7:15',clamp(p.scale*.3,9,18),'#183f46')}
-    // The crew's banner at the bus stop carries the printed slogan, in the chosen ink.
+      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02);if(p&&q){this.drawScreenText(p.x,p.y,'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,'CANCELLED',clamp(q.scale*.2,7,13),'#bc594f')}}
+    
+    boycottSign(){}
+    
+    rideBoard(){}
+    
+    councilSign(){}
+    
+    
+    pilotBus(){}
+
     banner(){if(!this.poster)return;const z=6.1;for(const x of [4.6,11.6])this.line([[x,0,z],[x,3.3,z]],'#6d5d4b',5);
       this.poly([[4.6,2.35,z],[11.6,2.35,z],[11.6,3.25,z],[4.6,3.25,z]],'#183f46','#f0dba7',2);
       const p=this.project(8.1,2.8,z+.02);if(p)this.drawScreenText(p.x,p.y,this.slogan||'LET THE BUS ROLL',clamp(p.scale*.3,9,18),this.ink||'#bc594f')}
-    // A small hand-held sign in the chosen ink, for the neighbors who carry one.
+    
     handSign(p){if(!this.poster||!p.sign)return;const x=p.x+.5,z=p.z+.05;this.line([[x,.9,z],[x,2.95,z]],'#6d5d4b',3);this.posterSheet(x-.45,x+.45,2.35,3.15,z)}
     person(p,dt){const foot=this.project(p.x,0,p.z);if(!foot)return;const c=this.ctx,s=clamp(foot.scale,7,60),bob=p.player?Math.sin(this.clock*7+(p.id.length||0))*s*.022*(this.moving?1:0):(this.rally&&(p.places||p.id.startsWith('crowd')))?-Math.abs(Math.sin(this.clock*4.8+p.x))*s*.09:0,fx=foot.x,fy=foot.y+bob;
-      // Character shadow anchors model to the world.
+      
       c.fillStyle='#304a4741';c.beginPath();c.ellipse(fx,fy,s*.45,s*.15,0,0,TAU);c.fill();
       c.strokeStyle='#344650';c.lineWidth=Math.max(2,s*.11);c.lineCap='round';c.beginPath();c.moveTo(fx-s*.15,fy-s*.55);c.lineTo(fx-s*.22,fy-s*.12);c.moveTo(fx+s*.15,fy-s*.55);c.lineTo(fx+s*.22,fy-s*.12);c.stroke();
       c.fillStyle=p.color;c.strokeStyle='#243c42';c.lineWidth=Math.max(1.3,s*.045);c.beginPath();c.moveTo(fx-s*.42,fy-s*1.35);c.lineTo(fx+s*.42,fy-s*1.35);c.lineTo(fx+s*.3,fy-s*.5);c.lineTo(fx-s*.3,fy-s*.5);c.closePath();c.fill();c.stroke();
@@ -332,12 +313,12 @@
     markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=this.targets();const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
-    // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
+    
     promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
-    // Screen area kept clear of the title, quest card, buttons, interaction prompt and touch pad, so the pointer never hides under them.
+    
     clearArea(){const narrow=this.w<720;return {left:46,right:46,top:narrow?172:92,bottom:this.touch||narrow?246:162,card:narrow?null:{w:404,h:208}}}
-    // Where the next stop is, for the pointer at the screen edge. Null when there is no next stop,
-    // or when its bouncing marker is already in view.
+    
+    
     goalPointer(){
       const id=this.goalId();if(!id||!this.cam)return null;
       const goal=this.targets().find(s=>s.id===id),pl=scene.people[0],a=this.clearArea();
@@ -347,24 +328,24 @@
       const me=this.project(pl.x,1.2,pl.z)||{x:this.w/2,y:this.h/2},there=this.project(goal.x,1.2,goal.z);
       let dx,dy;
       if(there){dx=there.x-me.x;dy=there.y-me.y}
-      else{const {r,f}=this.cam,gx=goal.x-pl.x,gz=goal.z-pl.z;dx=gx*r.x+gz*r.z;dy=-(gx*f.x+gz*f.z)} // behind the camera: use the ground direction
+      else{const {r,f}=this.cam,gx=goal.x-pl.x,gz=goal.z-pl.z;dx=gx*r.x+gz*r.z;dy=-(gx*f.x+gz*f.z)} 
       const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
       const ox=clamp(me.x,a.left+1,this.w-a.right-1),oy=clamp(me.y,a.top+1,this.h-a.bottom-1);
       const kx=dx>0?(this.w-a.right-ox)/dx:dx<0?(a.left-ox)/dx:Infinity,ky=dy>0?(this.h-a.bottom-oy)/dy:dy<0?(a.top-oy)/dy:Infinity,k=Math.min(kx,ky);
       let x=ox+dx*k,y=oy+dy*k;
-      if(a.card&&x<a.card.w+96&&y<a.card.h+24)y=a.card.h+24; // slide out from under the quest card
+      if(a.card&&x<a.card.w+96&&y<a.card.h+24)y=a.card.h+24; 
       return {id,name:goal.name,x,y,angle:Math.atan2(dy,dx),distance:Math.hypot(goal.x-pl.x,goal.z-pl.z)};
     }
-    // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
-    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally',null][this.step]??null}
+    
+    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally'][this.step]??null}
     targets(){return [...scene.people.slice(1),...this.places()]}
-    // Chapter 2's places exist only in a build that includes Chapter 2.
-    places(){return CONTENT.chapter2?scene.spots:scene.spots.filter(s=>!CHAPTER2_PLACES.includes(s.id))}
+    
+    places(){return (scene.spots.filter(s=>!CHAPTER2_PLACES.includes(s.id)))}
     getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...this.places()];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
-    // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.
+    
     tapAt(sx,sy){if(this.tryInteract(true,sx,sy))return;const g=this.groundAt(sx,sy);this.walkTarget=g?{x:g.x,z:g.z,stuck:0}:null}
-    // The point on the ground under a screen position, or null for the sky. The exact inverse of project().
+    
     groundAt(sx,sy){this.camera();const {c,f,r,up,focal}=this.cam,u=(sx-this.w*.5)/focal,v=(this.h*.54-sy)/focal;
       const d={x:f.x+r.x*u+up.x*v,y:f.y+r.y*u+up.y*v,z:f.z+r.z*u+up.z*v};if(d.y>-1e-4)return null;const t=-c.y/d.y;if(t>400)return null;
       return {x:clamp(c.x+d.x*t,-78,78),z:clamp(c.z+d.z*t,-70,68)}}

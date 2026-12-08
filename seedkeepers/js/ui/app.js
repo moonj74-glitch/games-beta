@@ -10,15 +10,15 @@ import { kernelGrid, portrait, profileIcon, DEFS, plotArt, sceneArt, harvestArt,
 import { scenesFor, SCENES, NAMES, SCENE_STATUS, predictionLine } from './story.js';
 import {
   PROFILE_NAMES, plantName, plantOrigin, knowledgeText, LOOK_TEXT, harvestSummary, eventText, goalText,
-  ANSWERS, REQUESTS, ellieResponse, lupeLabelText, STORIES, STORY_STATUS, lotTitle, lotOrigin, attemptText,
+  ANSWERS, REQUESTS, betResponse, labelResultText, STORIES, STORY_STATUS, lotTitle, lotOrigin, attemptText,
   predictionWords, predictionFeedback, harvestLesson, firstCrossLesson, hiddenTraitText, nextExperiment, answerHelp, OBSERVE_WHEN, lotSummary, cornNextStep,
 } from './text.js';
 import { gardenView, seedsView, requestsView, libraryView, settingsView, helpView } from './views.js';
 import { GARDEN } from '../edition.js';
 
 const VERSION = '0.1.11';
-const BADGE = GARDEN ? 'Garden beta' : 'Test candidate';
-const GUIDE = GARDEN ? ['guide', 'Garden notes'] : ['ellie', 'Ellie Begay'];
+const BADGE = ('Garden beta');
+const GUIDE = (['guide', 'Garden notes']);
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 function safeStorage() {
@@ -65,7 +65,7 @@ function trackActive() {
   if (ms >= 1 && session.state && session.mode !== 'readonly') session.dispatch(session.gesture(), { type: 'addActiveTime', ms });
 }
 
-// Dialogs that should follow each other (reveal, scene, story card) wait in a queue.
+
 ui.queue = [];
 function enqueue(open) { ui.queue.push(open); }
 function drain() {
@@ -74,11 +74,11 @@ function drain() {
 }
 document.addEventListener('sk-dialog-closed', () => setTimeout(drain, 0));
 
-// Story cards follow the guide's wrap-up and come before unlock and request scenes.
+
 function queueStory(events) {
   const scenes = scenesFor(events, session.state);
   for (const scene of scenes.filter(sc => sc.stage <= 1)) enqueue(() => showScene(scene));
-  if (!GARDEN) for (const e of events) if (e.type === 'story') enqueue(() => showStory(e.story)); // garden edition: story cards held for review
+  ; 
   for (const scene of scenes.filter(sc => sc.stage > 1)) enqueue(() => showScene(scene));
   setTimeout(drain, 0);
 }
@@ -105,7 +105,7 @@ function gardenSceneLabel(s) {
   const done = s.requests.map(r => r.status === 'complete');
   const parts = ['The seed library garden'];
   if (done[0]) parts.push('cornmeal jars fill the porch shelf');
-  if (done[1]) parts.push(GARDEN ? 'a notebook sits on the bench' : "Ellie's notebook sits on the bench");
+  if (done[1]) parts.push(('a notebook sits on the bench'));
   if (done[2]) parts.push('a festival banner hangs on the fence');
   if (done[3]) parts.push('the bean jar in the window has a new label');
   if (done[4]) parts.push('a crate of squash waits for the food bank');
@@ -113,7 +113,7 @@ function gardenSceneLabel(s) {
 }
 ctx.sceneBanner = sceneBanner;
 
-// One conversation, one line at a time. Skip closes it.
+
 function showScene(scene) {
   let k = 0;
   const pic = h('div', { class: 'scene-who' });
@@ -326,7 +326,7 @@ function showReveal(results, events) {
         h('p', { class: 'small' }, LINES.guided))));
     const next = nextExperiment(s);
     if (next) body.append(h('div', { class: 'card' }, h('h3', {}, next.title.replace('Next experiment', 'Try next')), next.lines.map(l => h('p', { class: 'small' }, l)),
-      h('p', { class: 'small muted' }, GARDEN ? 'These steps stay in the Garden until you finish request 2.' : 'These steps stay in the Garden until you finish Ellie\'s bet.')));
+      h('p', { class: 'small muted' }, ('These steps stay in the Garden until you finish request 2.'))));
   }
   // One line per distinct message, skipping any the cards above already say (e.g. "Strong evidence, not proof.").
   const evText = [...new Set(events.map(eventText).filter(Boolean))].filter(t => !body.textContent.includes(t));
@@ -343,15 +343,7 @@ function showReveal(results, events) {
   });
 }
 
-function showStory(k) {
-  const st = STORIES[k];
-  reader.say(`${st.title}. ${st.body}`);
-  openDialog({
-    title: `Story card: ${st.title}`,
-    body: h('div', { class: 'stack' }, h('div', { class: 'story-art', svg: storyArt(k) }), h('p', { class: 'draft' }, STORY_STATUS), h('p', {}, st.body),
-      h('p', { class: 'small muted' }, `Source leads to verify: ${st.sources.join('; ')}.`)),
-  });
-}
+function showStory(k) {}
 ctx.story = showStory;
 
 ctx.confirmPick = (i, food) => {
@@ -403,14 +395,14 @@ ctx.answer = ri => {
   const token = session.gesture();
   const s = session.state;
   openDialog({
-    title: GARDEN ? `Request ${ri + 1}: what did you find?` : ri === 1 ? "Ellie's bet: what did you find?" : "Lupe's label: what did you find?",
+    title: (`Request ${ri + 1}: what did you find?`),
     body: h('div', { class: 'stack' }, h('p', {}, attemptText(s, ri)), answerHelp(s.requests[ri].attempt) ? h('p', { class: 'small' }, answerHelp(s.requests[ri].attempt)) : null, h('p', { class: 'small' }, 'Pick the interpretation the results support so far.')),
     actions: ANSWERS.map(([value, label]) => ({
       label,
       onClick: () => {
         const r = act('answerRequest', { request: ri, answer: value }, { token, quiet: true });
         if (!r.ok) return r.code === 'stale' ? undefined : true;
-        handleEvents(r.result.events); // the request scene plays when this dialog closes
+        handleEvents(r.result.events); 
         return undefined;
       },
     })),
@@ -792,8 +784,7 @@ ctx.render = render;
 function profilesScreen() {
   const wrap = h('main', { id: 'main', class: 'stack', tabindex: '-1' });
   wrap.append(h('h1', {}, 'Seedkeepers ', h('span', { class: 'badge test' }, BADGE)), titleScene(),
-    h('p', {}, GARDEN ? 'Grow corn, beans and squash. Make crosses, predict, and find out what was hiding in the seeds.'
-      : 'Grow corn, beans and squash with Doña Lupe and Ellie. Make crosses, predict, and find out what was hiding in the seeds.'), heroRow());
+    h('p', {}, ('Grow corn, beans and squash. Make crosses, predict, and find out what was hiding in the seeds.')), heroRow());
   const persist = session.canPersist();
   if (!persist) wrap.append(h('div', { class: 'notice', role: 'status' }, MESSAGES.notSaving));
   const list = session.list();
@@ -827,9 +818,7 @@ function profilesScreen() {
 function titleScene() {
   return h('figure', { class: 'title-scene' },
     h('div', { svg: sceneArt({ label: 'The seed library garden: a little library shed, a fence and new rows of plants' }) }),
-    GARDEN ? null : h('div', { class: 'title-cast' },
-      h('div', { class: 'who', svg: portrait('lupe', 'Doña Lupe Navarro, seed librarian') }),
-      h('div', { class: 'who', svg: portrait('ellie', 'Ellie Begay') })));
+    (null));
 }
 
 function heroRow() {
@@ -859,7 +848,7 @@ function newProfileDialog() {
       if (!r.ok) { toast(r.error, 'error'); return true; }
       ui.view = 'garden'; ui.plot = null;
       if (r.mode === 'unsaved') toast(MESSAGES.notSaving);
-      if (session.state.tutorial === 'not-started' && !GARDEN) enqueue(() => showScene(SCENES.intro));
+      ;
       render();
       setTimeout(drain, 0);
       return undefined;

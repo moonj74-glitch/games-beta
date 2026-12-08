@@ -235,7 +235,7 @@ export function hiddenTraitText(wrinkled, total) {
   ];
 }
 
-// The hand-off from the guide to a first experiment of the player's own (Ellie's bet, request 2).
+
 // Derived from state only; shown while that request is open.
 export function nextExperiment(s) {
   if (!(s.tutorial === 'complete' || s.tutorial === 'skipped')) return null;
@@ -251,7 +251,7 @@ export function nextExperiment(s) {
     lines: [
       'A smooth kernel can be Su/Su or Su/su. Looking can\'t tell them apart, but its offspring can.',
       `Plant ${source}. Water it each morning. While its ear and tassel are forming, bag the ear. When it flowers, collect its own pollen and put it on that ear (a self-pollination), or cross it with a Sweet plant (su/su) that flowers on the same morning (a test cross).`,
-      `Harvest the pollinated ear. Any wrinkled kernels mean the plant carries su1. No wrinkled kernels among many is strong evidence, not proof, that it is Su/Su. ${GARDEN ? 'This is request 2.' : 'This is Ellie\'s bet, request 2.'}`,
+      `Harvest the pollinated ear. Any wrinkled kernels mean the plant carries su1. No wrinkled kernels among many is strong evidence, not proof, that it is Su/Su. ${('This is request 2.')}`,
     ],
     status: a ? attemptText(s, 1) : null,
     ready: !!(a && a.eligible && a.answer === null && a.observed > 0),
@@ -279,19 +279,45 @@ export function evidenceText(p) {
 }
 
 const REQUESTS_FULL = [
-  { title: 'Cornmeal for the food bank', who: 'lupe', ask: 'Donate 12 dry smooth kernels from your own harvests.', reward: 'The food-bank shelf fills.', target: 12, look: 'smooth' },
-  { title: "Ellie's new bet", who: 'ellie', ask: 'Find out whether a smooth corn plant whose genotype is still unknown hides a su1 copy. Bag its ear before it flowers, then self-pollinate it, or test-cross it (cross it with wrinkled su/su corn). Harvest that ear and tell Ellie what the kernels show.', reward: 'Ellie responds to what you actually found.' },
-  { title: 'Harvest festival', who: 'lupe', ask: 'Donate 10 dry wrinkled kernels from your own harvests.', reward: 'A festival banner goes up.', target: 10, look: 'wrinkled' },
-  { title: "Lupe's lost label", who: 'lupe', ask: 'Grow a bean from the mystery jar. When it shows it keeps growing, cross it at the bud stage with a Determinate (stops-in-flowers) starter, or let it self-pollinate. Plant the seeds, grow them to buds, and say what they show.', reward: 'The jar label records your finding.' },
-  { title: 'Squash surprise', who: 'ellie', ask: "Grow a squash whose young fruit is a different shade from its mother's. One sure route: tape a female bud on a Light starter, hand-pollinate it with pollen from a Dark starter, then grow those seeds until they make young fruit.", reward: 'A notebook page, and squash for the food bank.' },
+  {
+    "title": "Cornmeal for the food bank",
+    "who": "guide",
+    "ask": "Donate 12 dry smooth kernels from your own harvests.",
+    "reward": "The food-bank shelf fills.",
+    "target": 12,
+    "look": "smooth"
+  },
+  {
+    "title": "A hidden copy?",
+    "who": "guide",
+    "ask": "Find out whether a smooth corn plant whose genotype is still unknown hides a su1 copy. Bag its ear before it flowers, then self-pollinate it, or test-cross it (cross it with wrinkled su/su corn). Harvest that ear and record what the kernels show.",
+    "reward": "Your notebook records what you actually found."
+  },
+  {
+    "title": "Harvest festival",
+    "who": "guide",
+    "ask": "Donate 10 dry wrinkled kernels from your own harvests.",
+    "reward": "A festival banner goes up.",
+    "target": 10,
+    "look": "wrinkled"
+  },
+  {
+    "title": "The lost label",
+    "who": "guide",
+    "ask": "Grow a bean from the mystery jar. When it shows it keeps growing, cross it at the bud stage with a Determinate (stops-in-flowers) starter, or let it self-pollinate. Plant the seeds, grow them to buds, and say what they show.",
+    "reward": "The jar label records your finding."
+  },
+  {
+    "title": "Squash surprise",
+    "who": "guide",
+    "ask": "Grow a squash whose young fruit is a different shade from its mother's. One sure route: tape a female bud on a Light starter, hand-pollinate it with pollen from a Dark starter, then grow those seeds until they make young fruit.",
+    "reward": "A notebook page, and squash for the food bank."
+  }
 ];
 
 // Garden edition: the same five requests and rules, with no character voices or names.
-const GARDEN_REQUEST = {
-  1: { title: 'A hidden copy?', ask: 'Find out whether a smooth corn plant whose genotype is still unknown hides a su1 copy. Bag its ear before it flowers, then self-pollinate it, or test-cross it (cross it with wrinkled su/su corn). Harvest that ear and record what the kernels show.', reward: 'Your notebook records what you actually found.' },
-  3: { title: 'The lost label' },
-};
-export const REQUESTS = GARDEN ? REQUESTS_FULL.map((r, i) => ({ ...r, ...GARDEN_REQUEST[i], who: 'guide' })) : REQUESTS_FULL;
+const GARDEN_REQUEST = {};
+export const REQUESTS = (REQUESTS_FULL.map((r, i) => ({ ...r, ...GARDEN_REQUEST[i], who: 'guide' })));
 
 export const ANSWERS = [
   ['carrier', 'It carries the recessive allele'],
@@ -309,8 +335,8 @@ export function attemptText(s, ri) {
   return `Tracking ${a.kind === 'self' ? 'a self-cross' : 'a test cross'} of ${name}: ${a.observed} ${what} observed, ${a.recessives} recessive.`;
 }
 
-export function ellieResponse(answer) {
-  if (GARDEN) {
+export function betResponse(answer) {
+  {
     return {
       carrier: 'Recessive kernels mean that plant was hiding a copy all along.',
       strong: 'No recessive kernels in all of those: strong evidence, not proof.',
@@ -324,7 +350,7 @@ export function ellieResponse(answer) {
   }[answer];
 }
 
-export function lupeLabelText(answer) {
+export function labelResultText(answer) {
   return {
     carrier: 'Label: Bean, keeps growing. Carries the stops-in-flowers allele.',
     strong: 'Label: Bean, keeps growing. Strong evidence for two dominant copies (not proof).',
@@ -350,25 +376,8 @@ export const LIBRARY_HINTS = {
   strong: 'Find this with many offspring from a self-pollination or test cross of one dominant-looking parent whose genotype is still unknown, and no recessive trait among them.',
 };
 
-export const STORIES = [
-  {
-    title: 'Teosinte', unlock: 'Opens when the guide ends (or is skipped).',
-    body: 'About 9,000 years ago, Indigenous farmers in what is now southern Mexico began growing and selecting a wild grass called teosinte, gradually developing corn. Each tiny teosinte ear has only a few kernels, each protected by a hard case. Over many generations, farmers chose plants with larger ears and more kernels, without those hard cases. Scientists have found tiny traces of corn about 8,700 years old in Mexico\'s Central Balsas valley.',
-    sources: ['Matsuoka et al., PNAS 2002 (pubmed.ncbi.nlm.nih.gov/11983901)', 'Piperno et al., PNAS 2009 (Smithsonian repository)', 'Annals of Botany 100(5):967 (teosinte ear structure)'],
-  },
-  {
-    title: 'Barbara McClintock', unlock: 'Opens after your first controlled experiment with an accurate interpretation.',
-    body: 'Barbara McClintock studied colorful patches and streaks on corn kernels. She discovered that some pieces of genetic material can move to new places and affect whether nearby genes are active. In 1983 she was the sole recipient of the Nobel Prize in Physiology or Medicine, for her discovery of mobile genetic elements.',
-    sources: ['NobelPrize.org, 1983 Physiology or Medicine, Barbara McClintock facts', 'National Academy of Sciences biographical memoir'],
-  },
-  {
-    title: 'George Washington Carver',
-    unlock: 'Opens after your first bean seed harvest.',
-    body: "At Tuskegee Institute in Alabama, George Washington Carver encouraged farmers to alternate cotton with crops such as peanuts and cowpeas, to help restore soil worn out by growing cotton year after year. Helpful bacteria around the roots of those plants make nitrogen available. He helped create a traveling classroom called the Jesup wagon, which brought practical farming lessons to rural communities. He didn't invent peanut butter, but he shared many ways to grow, cook, and use peanuts, helping farm families feed themselves and find new ways to earn money.",
-    sources: ['Tuskegee University, George Washington Carver legacy page', 'National Park Service, Tuskegee museum exhibit: the Jesup wagon', 'Carver, How to Grow the Peanut, and 105 Ways of Preparing It for Human Consumption (1916)'],
-  },
-];
-export const STORY_STATUS = 'Draft story card: review required. Not verified release text.';
+export const STORIES = [];
+export const STORY_STATUS = '';
 
 export function goalText(s) {
   const g = s.goal;
@@ -388,34 +397,34 @@ export function goalText(s) {
 // Garden edition: the same steps in a neutral voice, with no character introductions.
 export function tutorialStep(s) {
   const step = tutorialStepVoiced(s);
-  if (!GARDEN) return step;
+  ;
   const text = s.tutorial === 'not-started' ? 'Welcome to the seed library garden. Want a quick guided cross? It takes seven mornings. You can skip it any time.' : step.text;
   return { ...step, who: 'guide', text };
 }
 
 function tutorialStepVoiced(s) {
   const t = s.tutorial;
-  if (t === 'not-started') return { who: 'lupe', text: "Welcome to the seed library garden. I'm Doña Lupe. Want a quick guided cross? It takes seven mornings. You can skip it any time." };
+  if (t === 'not-started') return { who: 'guide', text: "Welcome to the seed library garden. Want a quick guided cross? It takes seven mornings. You can skip it any time." };
   if (t === 'first-cross') {
-    if (!s.pollen.length) return { who: 'lupe', text: "Let's cross two different plants. Plot 1 has Sweet corn with wrinkled kernels (su/su). Its ear is bagged, so only the pollen you choose can reach it: it will be the mother. Plot 2 has Field corn with smooth kernels (Su/Su): it will be the father. First, collect pollen from the Field corn's bagged tassel in plot 2.", target: 1 };
-    return { who: 'lupe', text: "Good. Now put that Field pollen on the Sweet corn's bagged ear in plot 1. The ear grows the kernels, so Sweet is the mother; the pollen comes from Field, the father.", target: 0 };
+    if (!s.pollen.length) return { who: 'guide', text: "Let's cross two different plants. Plot 1 has Sweet corn with wrinkled kernels (su/su). Its ear is bagged, so only the pollen you choose can reach it: it will be the mother. Plot 2 has Field corn with smooth kernels (Su/Su): it will be the father. First, collect pollen from the Field corn's bagged tassel in plot 2.", target: 1 };
+    return { who: 'guide', text: "Good. Now put that Field pollen on the Sweet corn's bagged ear in plot 1. The ear grows the kernels, so Sweet is the mother; the pollen comes from Field, the father.", target: 0 };
   }
   if (t === 'f1') {
     const plot = s.plots[0];
     const pred = plot ? plot.prediction : null;
     if (plot && plot.pollination && plot.pollination.ticks === 2) {
-      return { who: 'ellie', text: pred ? 'The ear is dry. Harvest it and compare the kernels with your prediction.' : 'The ear is dry. Harvest it and look at the kernels.', target: 0 };
+      return { who: 'guide', text: pred ? 'The ear is dry. Harvest it and compare the kernels with your prediction.' : 'The ear is dry. Harvest it and look at the kernels.', target: 0 };
     }
     const left = plot ? 2 - plot.pollination.ticks : 0;
     const text = pred
       ? `Your prediction: ${predictionWords(1, pred)}. You can change it until harvest. Press Next morning to let the ear ripen (${left} more).`
       : `Cross made: Sweet mother (su/su) × Field father (Su/Su). Its job done, the Field plant was cleared away. Each kernel on this ear gets one copy from each parent. Before the ear ripens, predict what its kernels will look like ("Not sure" is fine), then press Next morning (${left} more).`;
-    return { who: 'ellie', text, target: 'next', predict: plot ? { plots: [0], value: pred, label: 'Predict the kernels on the Sweet ear' } : null };
+    return { who: 'guide', text, target: 'next', predict: plot ? { plots: [0], value: pred, label: 'Predict the kernels on the Sweet ear' } : null };
   }
-  if (t === 'plant-f1') return { who: 'lupe', text: `Every kernel looks smooth, yet each one carries a su1 from its Sweet mother: they are Su/su. These kernels are the F1, the first generation of your cross. Plant three of them and see what their own ears make. ${LINES.guided}`, target: 'plantF1' };
+  if (t === 'plant-f1') return { who: 'guide', text: `Every kernel looks smooth, yet each one carries a su1 from its Sweet mother: they are Su/su. These kernels are the F1, the first generation of your cross. Plant three of them and see what their own ears make. ${LINES.guided}`, target: 'plantF1' };
   if (t === 'f2') {
     const ripe = s.plots.filter(p => p && p.pollination && p.pollination.ticks === 2).length;
-    if (ripe === 3) return { who: 'ellie', text: `All three ears are dry. Harvest all ready and look closely. ${LINES.guided}`, target: 'harvestAll' };
+    if (ripe === 3) return { who: 'guide', text: `All three ears are dry. Harvest all ready and look closely. ${LINES.guided}`, target: 'harvestAll' };
     const plots = [0, 1, 2].filter(i => s.plots[i] && !(s.plots[i].pollination && s.plots[i].pollination.ticks === 2));
     const first = s.plots[plots[0]];
     const pred = first ? first.prediction : null;
@@ -423,9 +432,9 @@ function tutorialStepVoiced(s) {
     const text = pred
       ? `Your prediction for these ears: ${predictionWords(1, pred)}. Keep pressing Next morning (${left} more). The three plants will pollinate each other in the wind when they flower.`
       : `These three F1 plants are each Su/su. When they flower, they will pollinate each other in the wind. What will their ears show? Make a prediction, then keep pressing Next morning (${left} more).`;
-    return { who: 'ellie', text, target: 'next', predict: plots.length ? { plots, value: pred, label: 'Predict the kernels on the F1 ears' } : null };
+    return { who: 'guide', text, target: 'next', predict: plots.length ? { plots, value: pred, label: 'Predict the kernels on the F1 ears' } : null };
   }
-  return { who: 'lupe', text: '' };
+  return { who: 'guide', text: '' };
 }
 
 export function harvestSummary(r) {
@@ -464,7 +473,7 @@ export function eventText(e) {
   switch (e.type) {
     case 'discovery': { const t = LIBRARY.find(l => l.crop === e.crop && l.kind === e.kind).title; return `New Library page: ${t}${/[.?!]$/.test(t) ? '' : '.'}`; }
     case 'unlock': return `${CROP_NAME[e.crop]} unlocked! The Seeds page has ${{ 1: 'corn', 2: 'bean', 3: 'squash' }[e.crop]} starter packets and explains what ${CROP_NAME[e.crop].toLowerCase()} show.`;
-    case 'story': return GARDEN ? null : `Story card opened: ${STORIES[e.story].title}.`;
+    case 'story': return (null);
     case 'request-complete': return `Request ${e.request} finished: ${REQUESTS[e.request - 1].title}.`;
     case 'all-requests-complete': return LINES.allDone;
     case 'strong': return LINES.strong;

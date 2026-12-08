@@ -25,10 +25,6 @@ export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
 <linearGradient id="sc-hill-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3d27e"/><stop offset="1" stop-color="#78ad5c"/></linearGradient>
 <linearGradient id="sc-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a26b"/><stop offset=".7" stop-color="#c98f5a"/><stop offset="1" stop-color="#b47b49"/></linearGradient>
 <linearGradient id="sc-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5604a"/><stop offset="1" stop-color="#7d4535"/></linearGradient>
-<radialGradient id="pt-lupe-bg" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#fff4df"/><stop offset="1" stop-color="#efd9b6"/></radialGradient>
-<radialGradient id="pt-ellie-bg" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#eef8fb"/><stop offset="1" stop-color="#c7e3ec"/></radialGradient>
-<radialGradient id="pt-lupe-skin" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#c8936c"/><stop offset="1" stop-color="#a26e4b"/></radialGradient>
-<radialGradient id="pt-ellie-skin" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#b58260"/><stop offset="1" stop-color="#8e5f40"/></radialGradient>
 <pattern id="sk-stripes" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="4" height="4" fill="none"/><rect width="1.4" height="4" fill="#9fd39f" opacity=".75"/></pattern>
 </defs></svg>`;
 
@@ -214,10 +210,7 @@ export function kernelGrid(groups, total) {
 }
 
 // Faces by mood. Features are drawn separately so each character keeps the same design across moods.
-const FACE = {
-  lupe: { eyeL: [42.5, 46.5], eyeR: [57.5, 46.5], brow: 39.5, mouthY: 56, ink: '#3b2a20', lip: '#6a3a28' },
-  ellie: { eyeL: [43, 46.5], eyeR: [57, 46.5], brow: 41, mouthY: 55, ink: '#22201f', lip: '#5a3424' },
-};
+const FACE = {};
 function face(who, mood) {
   const f = FACE[who];
   const [lx, ly] = f.eyeL, [rx, ry] = f.eyeR;
@@ -263,33 +256,13 @@ function face(who, mood) {
 export const MOODS = ['smile', 'laugh', 'excited', 'thinking', 'surprised', 'skeptical'];
 
 export function portrait(who, label, mood = 'smile') {
-  // Garden edition: a field notebook with a seedling instead of a character (no face, no person).
-  if (who === 'guide') {
     return svg(`<circle cx="50" cy="50" r="48" fill="#eef6e4"/><circle cx="50" cy="50" r="48" fill="none" stroke="#b9d3a0" stroke-width="2"/><g class="who-body">
       <g transform="rotate(-6 50 62)"><rect x="27" y="40" width="46" height="44" rx="3" fill="#fbf3dc" stroke="#8b6a45" stroke-width="1.6"/><path d="M50 40 v44" stroke="#8b6a45" stroke-width="1.2"/>
       <path d="M31 50 h15 M31 56 h15 M31 62 h12 M54 50 h15 M54 56 h15 M54 62 h10" stroke="#b9a37a" stroke-width="1.3"/><path d="M33 72 l3 3 l6 -7" stroke="#2d6b2a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
       <path d="M62 40 v-14" stroke="#4f9a3e" stroke-width="2.4" stroke-linecap="round"/><path d="M62 30 q-11 -2 -13 -11 q10 0 13 9z" fill="#5ea845"/><path d="M62 27 q9 -5 15 -1 q-6 7 -15 3z" fill="#4f9a3e"/></g>`, label);
   }
-  if (who === 'lupe') {
-    return svg(`<circle cx="50" cy="50" r="48" fill="url(#pt-lupe-bg)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#e2c99d" stroke-width="2"/><g class="who-body">
-      <path d="M16 100 q34 -42 68 0z" fill="#7a5a8c"/><path d="M30 86 q20 -16 40 0" stroke="#9677a8" stroke-width="2" fill="none" opacity=".6"/><path d="M40 70 l10 12 l10 -12" fill="#f4ecdf"/><path d="M36 74 l14 26 M64 74 l-14 26" stroke="#5f456d" stroke-width="2"/>
-      <circle cx="50" cy="45" r="20" fill="url(#pt-lupe-skin)"/><ellipse cx="31" cy="47" rx="3" ry="4" fill="#a36f4c"/><ellipse cx="69" cy="47" rx="3" ry="4" fill="#a36f4c"/>
-      <path d="M29 42 q0 -23 21 -23 q21 0 21 23 q-4 -13 -21 -13 q-17 0 -21 13z" fill="#dcd6cf"/><circle cx="50" cy="19" r="9" fill="#dcd6cf"/><path d="M44 18 q6 -4 12 0" stroke="#bdb4a9" fill="none"/>
-      ${face('lupe', mood)}
-      <g fill="none" stroke="#3b2a20" stroke-width="1.5"><circle cx="42.5" cy="46.5" r="5.4"/><circle cx="57.5" cy="46.5" r="5.4"/><path d="M47.9 46.5 h4.2 M37.1 45.5 l-5 -1 M62.9 45.5 l5 -1"/></g>
-      <ellipse cx="37.5" cy="54" rx="3" ry="1.6" fill="#d98a7a" opacity=".45"/><ellipse cx="62.5" cy="54" rx="3" ry="1.6" fill="#d98a7a" opacity=".45"/>
-      <g transform="rotate(-8 70 84)"><rect x="61" y="72" width="17" height="21" rx="1.5" fill="#fbf3dc" stroke="#a08a5a"/><circle cx="69.5" cy="81" r="4" fill="#e8b64a"/><path d="M64 88 h11" stroke="#a08a5a"/></g></g>`, label);
-  }
-  return svg(`<circle cx="50" cy="50" r="48" fill="url(#pt-ellie-bg)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#b5d6e2" stroke-width="2"/><g class="who-body">
-    <path d="M15 100 q35 -44 70 0z" fill="#c8553d"/><path d="M29 86 q21 -16 42 0" stroke="#de7a63" stroke-width="2" fill="none" opacity=".6"/><path d="M37 66 q13 10 26 0 v8 q-13 8 -26 0z" fill="#a8432f"/><path d="M44 72 v14 M56 72 v14" stroke="#f3d3c6" stroke-width="1.4"/>
-    <circle cx="50" cy="45" r="19" fill="url(#pt-ellie-skin)"/><ellipse cx="31.5" cy="47" rx="2.6" ry="3.6" fill="#8e5f40"/><ellipse cx="68.5" cy="47" rx="2.6" ry="3.6" fill="#8e5f40"/>
-    <path d="M30 45 q0 -25 20 -25 q20 0 20 25 q-3 -12 -11 -15 q-6 6 -18 6 q-8 1 -11 9z" fill="#22201f"/>
-    <path d="M67 32 q15 7 10 33 q-5 -12 -10 -20z" fill="#22201f"/><rect x="66" y="31" width="5" height="3" rx="1.2" fill="#e8b64a"/>
-    ${face('ellie', mood)}
-    <g transform="rotate(6 30 84)"><rect x="20" y="72" width="19" height="23" rx="1.5" fill="#fff" stroke="#6a8ca3"/><path d="M23 78 h13 M23 82 h13 M23 86 h9" stroke="#6a8ca3"/><circle cx="34" cy="89" r="2.4" fill="none" stroke="#c8553d"/></g></g>`, label);
-}
 
-// The seed library garden. Finished requests change the scene.
+
 export function sceneArt({ done = [false, false, false, false, false], jars = 0, label = '' } = {}) {
   const shelfJars = done[0] ? 6 : Math.min(6, jars);
   const cloud = (x, y, k) => `<g class="cloud c${k}" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="17" ry="6.5" fill="#fff"/><ellipse cx="${x - 8}" cy="${y - 3}" rx="9" ry="7" fill="#fff"/><ellipse cx="${x + 6}" cy="${y - 5}" rx="10" ry="8" fill="#fff"/><ellipse cx="${x}" cy="${y + 3}" rx="16" ry="2.4" fill="#d9e9f2" opacity=".7"/></g>`;
@@ -329,7 +302,7 @@ export function sceneArt({ done = [false, false, false, false, false], jars = 0,
     <ellipse cx="320" cy="124" rx="16" ry="7" fill="#5aa14f"/><ellipse cx="334" cy="126" rx="7" ry="4.2" fill="#2f6b2f"/><path d="M308 122 l3 -6 l3 6" fill="#f6b928"/></g>`;
   // squash crate for the food bank
   if (done[4]) s += `<g><rect x="44" y="124" width="34" height="14" fill="#c98f5a" stroke="#7a5233"/><path d="M44 131 h34" stroke="#7a5233"/>${[[52, 122], [62, 121], [71, 122]].map(([x, y], k) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="${k === 1 ? '#d9e6a3' : '#2f6b2f'}" stroke="#1f4d22" stroke-width=".5"/>`).join('')}</g>`;
-  // Ellie's notebook on the bench after Ellie's bet
+  
   if (done[1]) s += `<g><rect x="96" y="124" width="28" height="4" fill="#7a5233"/><path d="M100 128 v8 M120 128 v8" stroke="#7a5233" stroke-width="2"/><rect x="104" y="118" width="12" height="7" fill="#fff" stroke="#6a8ca3" transform="rotate(-6 110 121)"/></g>`;
   return svg(s, label, '0 0 400 150');
 }
@@ -427,34 +400,11 @@ export function libraryArt(crop, kind) {
   return svg(body, '', '0 0 160 70');
 }
 
-// Story card illustrations. Places and objects only; no likenesses of real people.
-export function storyArt(k) {
-  if (k === 0) {
-    return svg(`<rect width="200" height="90" rx="10" fill="#f6efdc"/>
-      <g transform="translate(36 14)"><path d="M10 0 V66" stroke="#6aa84f" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M10 ${10 + i * 9} l-6 3 l6 4z" fill="#a8864a" stroke="#6b5a2a" stroke-width=".6"/>`).join('')}</g>
-      <text x="46" y="86" font-size="8" text-anchor="middle" fill="#5a4a2a" font-family="sans-serif">teosinte</text>
-      <path d="M78 46 h30 l-6 -5 m6 5 l-6 5" stroke="#8a7a50" stroke-width="1.6" fill="none"/><text x="93" y="38" font-size="7" text-anchor="middle" fill="#5a4a2a" font-family="sans-serif">many generations</text>
-      <g transform="translate(130 12)"><path d="M10 6 q16 -4 22 18 q4 22 -6 40 q-14 6 -22 -6 q-8 -24 6 -52z" fill="#e7c46a" stroke="#a37f22"/>
-      ${Array.from({ length: 24 }, (_, i) => `<circle cx="${12 + (i % 4) * 5}" cy="${14 + Math.floor(i / 4) * 8}" r="2.2" fill="url(#sk-kernel)"/>`).join('')}</g>
-      <text x="152" y="86" font-size="8" text-anchor="middle" fill="#5a4a2a" font-family="sans-serif">corn</text>`, 'A teosinte spike with a few hard-cased seeds beside a corn ear with many kernels', '0 0 200 90');
-  }
-  if (k === 1) {
-    const kern = (x, y, i) => `<g><ellipse cx="${x}" cy="${y}" rx="7" ry="8" fill="#f2e3a8" stroke="#a37f22" stroke-width=".6"/>${[0, 1, 2].map(j => `<circle cx="${x - 3 + ((i * 7 + j * 5) % 7)}" cy="${y - 3 + ((i * 3 + j * 4) % 7)}" r="${0.8 + ((i + j) % 3) * 0.5}" fill="${['#6b2f6b', '#8a3a2a', '#3a2a6b'][(i + j) % 3]}"/>`).join('')}${i % 3 === 0 ? `<path d="M${x - 4} ${y + 4} q4 -6 8 -8" stroke="#6b2f6b" stroke-width="1.2" fill="none"/>` : ''}</g>`;
-    return svg(`<rect width="200" height="90" rx="10" fill="#f6efdc"/>${Array.from({ length: 18 }, (_, i) => kern(22 + (i % 9) * 19, 28 + Math.floor(i / 9) * 26, i)).join('')}
-      <text x="100" y="84" font-size="8" text-anchor="middle" fill="#5a4a2a" font-family="sans-serif">spotted and streaked kernels</text>`, 'Corn kernels with colored spots and streaks', '0 0 200 90');
-  }
-  return svg(`<rect width="200" height="90" rx="10" fill="#eef4e4"/><path d="M0 70 H200 V90 H0z" fill="#b99a6a"/>
-    <g><rect x="52" y="30" width="78" height="30" rx="3" fill="#c98f5a" stroke="#7a5233"/><path d="M50 30 q41 -22 82 0" fill="#f3ead2" stroke="#b9a77f"/>
-    <circle cx="66" cy="66" r="9" fill="none" stroke="#5e3324" stroke-width="2.4"/><circle cx="116" cy="66" r="9" fill="none" stroke="#5e3324" stroke-width="2.4"/>
-    <path d="M60 40 h20 M60 46 h14" stroke="#7a5233"/><rect x="92" y="38" width="30" height="16" fill="#fbf3dc" stroke="#7a5233"/><text x="107" y="49" font-size="6.5" text-anchor="middle" fill="#5e3324" font-family="sans-serif">SOIL</text></g>
-    <path d="M130 50 h18 l8 -6" stroke="#7a5233" stroke-width="2" fill="none"/>
-    <g transform="translate(160 54)">${[0, 1, 2].map(i => `<ellipse cx="${i * 9}" cy="0" rx="5" ry="3" fill="#d9b77c" stroke="#8a6a3a" stroke-width=".6"/>`).join('')}</g>
-    <g transform="translate(18 50)"><path d="M0 16 q4 -14 10 -16 q4 10 -2 16z" fill="#5aa14f"/><path d="M8 16 q6 -12 12 -12 q0 10 -6 12z" fill="#7cc25e"/></g>
-    <text x="100" y="85" font-size="7" text-anchor="middle" fill="#3a2f1f" font-family="sans-serif">wagon classroom: peanuts, cowpeas, soil</text>`, 'A horse-drawn style wagon classroom carrying soil samples and peanuts', '0 0 200 90');
-}
 
-// A one-time burst of confetti inside a scene banner when a request is finished (decorative; hidden under reduced motion).
-// Returns a group to place inside the 400 x 150 scene drawing.
+export function storyArt(k) { return ''; }
+
+
+
 export function confettiArt() {
   const colors = ['#d9534f', '#f0ad4e', '#5cb85c', '#5bc0de', '#9b59b6', '#f2cf5b'];
   let g = '';

@@ -254,9 +254,9 @@ export function validateState(s) {
   need((r5.status === 'complete') === (r5.proof !== null), 'request 5: complete iff proven');
   if (r5.proof) { pid(r5.proof.plantId); pid(r5.proof.motherId); need(r5.proof.childLook !== r5.proof.motherLook, 'request 5: colors differ'); }
 
-  need(s.stories[0] === tutDone, 'teosinte story opens when the guide ends');
-  need(s.stories[1] === (r2.status === 'complete' || r4.status === 'complete'), 'McClintock story after an interpreted experiment');
-  need(s.stories[2] === s.harvests[1] >= 1, 'Carver story after the first bean harvest');
+  need(s.stories[0] === tutDone, 'story flag 1 matches the guide');
+  need(s.stories[1] === (r2.status === 'complete' || r4.status === 'complete'), 'story flag 2 matches the requests');
+  need(s.stories[2] === s.harvests[1] >= 1, 'story flag 3 matches the bean harvest');
   need(s.mulchAvailable === tutDone, 'mulch is taught when the guide ends');
   if (s.tutorial === 'not-started') need(s.plants.length === 0 && s.lots.length === 0 && s.morning === 0, 'nothing before the guide');
 
