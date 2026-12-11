@@ -1,4 +1,4 @@
-/* Little Mischief public beta candidate, built from source e9edd9b on 2026-12-08 by tools/build-beta.cjs. */
+/* Little Mischief public beta candidate, built from source 05ac132 on 2026-12-11 by tools/build-beta.cjs. */
 /* LITTLE MISCHIEF — content for the PUBLIC BETA CANDIDATE.
  * Only content Jason has approved is switched on. Each flag is explained in dist/content.js.
  * To add content after Jason approves it, set its flag to true here and rebuild with: node tools/build-beta.cjs

@@ -168,9 +168,13 @@ window.MischiefTune=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent='PHASE 1 · THE LAST BUS';save()};
+  
+  let spokenQuest=-1;
+  const update=()=>{const q=quests[state.step];if(hasStarted&&spokenQuest!==state.step){if(spokenQuest>=0)announce(`Next: ${q[0]}. ${q[1]}`);spokenQuest=state.step}else if(!hasStarted)spokenQuest=-1;$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent='PHASE 1 · THE LAST BUS';save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'':'New chapter unlocked. Follow the golden pointer.')}};
-  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
+  
+  
+  const open=(eyebrow,title,html,mode)=>{const card=$('panelModal').querySelector?.('.modal-card');if(card&&(!$('panelModal').classList.contains?.('visible')||(mode||'')!==sceneMode))card.scrollTop=0;sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   
   
   const settle=()=>{const c=$('panelContent');c.querySelector?.('button:not(:disabled)')?.focus({preventScroll:true});const n=c.querySelector?.('.training-note:not([hidden])');if(n){n.scrollIntoView?.({block:'nearest'});announce(n.textContent)}};
@@ -390,7 +394,7 @@ window.MischiefTune=(()=>{
     open('TOWN LEDGER · STORY RESTORED','Your story is back',`${art('🗂️')}<p>The backup is now the story saved in this browser. You are at chapter ${chapterOf(state)}.</p><div class="dialogue-line">Next: ${safeText(quests[state.step][0])}</div><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','BACK TO MISCHIEFVILLE','secondary')}</div>`,'restored');
   }
   function guide(){open('HOW TO PLAY · ACCESSIBILITY','Your town, your pace',
-    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
+    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll or + / −: zoom · E: interact · Esc: close a panel</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back. If your device is set to reduce motion, the neighbors stand still instead of bouncing.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
   
   
   const TALK={
@@ -430,7 +434,7 @@ window.MischiefTune=(()=>{
     else if(id==='rally'&&state.step===5)rally();
     else ambient(id,p)}
   world.onInteract=interact;
-  let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name)}}else{lastNearby='';el.classList.add('hidden')}};
+  let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name);announce(`${name} is nearby. ${world.touch?'Press ACT':'Press E'} to interact.`)}}else{lastNearby='';el.classList.add('hidden')}};
   
   let goalKey='';
   world.onGoal=g=>{
@@ -446,9 +450,15 @@ window.MischiefTune=(()=>{
   let onStop=-1;
   world.onFrame=()=>{const k=world.muralStopAt();if(k===onStop)return;onStop=k;if(k<0)return;const c=HISTORY_CARDS[k];setNotice(`${c[0]} · ${c[1]}. ${c[2]}`,7000)};
   if(world.touch){$('interactKey').textContent='TAP';$('interactSub').textContent='Tap here, or press ACT'}
-  $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
+  $('interact').addEventListener('click',()=>world.tryInteract());
+  
+  $('interact').addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar'))return;e.preventDefault();e.stopPropagation?.();world.tryInteract()});$('mobileAction').addEventListener('click',()=>world.tryInteract());
   $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[state.step][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
+  
+  
+  $('introModal').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('introModal').classList.contains?.('visible')){e.preventDefault();$('startButton').focus()}});
+  if($('introModal').classList.contains?.('visible'))$('startButton').focus({preventScroll:true});
   
   $('panelModal').addEventListener('keydown',e=>{
     if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();close();return}
@@ -521,7 +531,8 @@ window.MischiefTune=(()=>{
     else if(band.ctx){band.out.gain.setTargetAtTime(0,band.ctx.currentTime,.03);clearInterval(band.timer);band.timer=null;setTimeout(()=>{if(world.mute&&band.ctx.suspend)band.ctx.suspend()},400)}
   }
   
-  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!band.ctx||world.mute)return;if(document.hidden){if(band.ctx.suspend)band.ctx.suspend()}else if(band.ctx.resume)band.ctx.resume()});
+  
+  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(!band.ctx||world.mute)return;if(document.hidden){if(band.ctx.suspend)band.ctx.suspend()}else if(band.ctx.resume)band.ctx.resume()});
   $('panelContent').addEventListener('change',e=>{if(e.target.matches('#slogan,#ink'))updatePoster()});
   
   const tapping=()=>sceneMode==='chant'&&songPieces.length===2;

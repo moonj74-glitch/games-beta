@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Squish Cosmos: Atom Underground</title>
@@ -428,7 +429,7 @@ body.reduced #actcard .ac-band{transform:none;transition:none}
 </div>
 <div id="rotate" role="alert"><div><span class="rot-ic" aria-hidden="true">&#128241;</span><b>Turn your phone upright</b><span>Atom Underground plays in portrait. Your game is paused.</span></div></div>
 <div id="toast" role="status"></div>
-<script>const BUILD_ID = "2026-12-08-ed9a009";
+<script>const BUILD_ID = "2026-12-11-ef9dfe7";
 /* ===== Squish Cosmos shared art + music (copied unchanged from squishcosmos.netlify.app/play) ===== */
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function NF(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);if(!m)return 0;const b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(12*(+m[3]+1)+b-69)/12);}
@@ -3758,7 +3759,7 @@ const SIZE_TICKS = ['1 µm', '10 µm', '0.1 mm', '1 mm', '1 cm', '10 cm', '1 m']
 function sizesHtml() {
   const got = CELL_SIZES.filter(c => S.flags[c.need]); if (!got.length) return '';
   const at = v => (Math.log10(v) / 6 * 100).toFixed(2);
-  return `<h3>Cell sizes</h3><p class="tiny muted">Every cell you’ve visited, on one ruler (${got.length} of ${CELL_SIZES.length}). Each step along it is ten times bigger than the one before. The dashed line is about the smallest thing you can see without a microscope (0.1 mm).</p>
+  return `<h3>Cell sizes</h3><p class="tiny muted">The cells you’ve measured so far, on one ruler (${got.length} of ${CELL_SIZES.length}). Each step along it is ten times bigger than the one before. The dashed line is about the smallest thing you can see without a microscope (0.1 mm).</p>
     <div class="sizes">${got.map(c => `<div class="szr"><div><b>${esc(c.name)}</b> <span class="tiny muted">${esc(c.text)}</span></div><div class="szt" aria-hidden="true"><i style="left:${at(c.lo)}%;width:${(at(c.hi) - at(c.lo)).toFixed(2)}%;background:${c.col}"></i></div></div>`).join('')}
     <div class="szax" aria-hidden="true">${SIZE_TICKS.map((l, i) => `<span style="left:${(i / 6 * 100).toFixed(2)}%">${l}</span>`).join('')}</div></div>`;
 }
@@ -6110,7 +6111,7 @@ function smogCommand(c) {
       onDone: () => { setMode('enc'); D.tuned = true; encResult('Neutralizer dosing tuned. Now give each stream its treatment with KIT.', null); } });
   }
   if (ph === 2) {
-    if (c === 'act') return encSub([1, 2, 3].filter(v => !D['v' + v]).map(v => ({ label: `Close release valve ${v}`, fn: () => { SFX.ok(); SFX.stamp(); D['v' + v] = true; smogNext(`Valve ${v} clanks shut.`); } })).concat([{ label: 'Just build taller smokestacks', fn: () => { SFX.no(); encResult('Taller stacks only spread pollution farther. Stop it at the source.', 'dodge'); } }]));
+    if (c === 'act') return encSub([1, 2, 3].filter(v => !D['v' + v]).map(v => ({ label: `Close release valve ${v}`, fn: () => { SFX.ok(); SFX.stamp(); D['v' + v] = true; smogNext(`Valve ${v} clanks shut.`); } })).concat([{ label: 'Just build taller smokestacks', fn: () => { SFX.no(); encResult('Taller stacks don’t remove pollution. They just spread it farther. Stop it at the source.', 'dodge'); } }]));
     if (c === 'kit' || c === 'build') { SFX.no(); return encResult('The treatments are running. Now stop the releases: ACT on the valves.', null); }
   }
 }
@@ -6417,7 +6418,7 @@ function ribosomeRow() {
   if (!f.staticDone) return say([['sign', 'RIBOSOME ROW. The ribosomes are idle: no message has arrived.'], ['mom', 'The message is stuck in the nucleus. Static is blocking the pore.']]);
   say([['sign', 'RIBOSOME ROW. Ribosomes stud the rough endoplasmic reticulum (ER) like beads.'], ['mom', 'A ribosome reads the RNA three bases at a time. Each three-base “codon” stands for one amino acid. The chain of amino acids is the protein.']], () => missionIntro({
     eyebrow: 'Ribosome Row', title: 'Build the protein',
-    intro: '<p>The ribosome starts at the start codon <b>AUG</b>, adds one amino acid for each codon, and stops at a <b>stop codon</b>.</p><p>Use the codon chart to find each one.</p><p class="tiny muted">A real channel protein is hundreds of amino acids long. This model builds the first few.</p>',
+    intro: '<p>The ribosome starts at the start codon <b>AUG</b>, adds one amino acid for each codon, and stops at a <b>stop codon</b>.</p><p>Use the codon chart to find each one.</p><p class="tiny muted">A real channel protein is hundreds to thousands of amino acids long. This model builds the first few.</p>',
     demo: ['<p>Codon AUG → the chart says Met (methionine), the start.</p><p>Next codon → find it on the chart → add that amino acid to the chain.</p><p>At a STOP codon, the ribosome lets go of the finished chain.</p>'],
     run: () => codonPuzzle({ title: 'Read the message', codons: ['AUG', 'GGC', 'UUU', 'UAA'], chart: CODON_CHART, prompt: 'Tap the chart entry for each codon in order, starting with the highlighted one.',
       hints: ['Find the highlighted codon on the chart.', 'AUG is the start. Then GGC, then UUU, then UAA.', 'AUG = Met (methionine), GGC = Gly (glycine), UUU = Phe (phenylalanine), UAA = STOP.'],
@@ -7087,7 +7088,7 @@ defArea('pond', {
 
 /* ---------- the ninth beacon: the Captain's own skin, a tiny patch from the back of the hand, bottom layer to top
    The epidermis: new cells are made when cells in the bottom layer divide; they're pushed up, fill with keratin and
-   flatten, lose their nucleus and die, and the tough, flat dead scales on top flake off (tens of thousands a minute) as
+   flatten, lose their nucleus and die, and the tough, flat dead scales on top flake off (estimates vary widely) as
    new ones come up from below; the layer renews every few weeks. Melanocytes at the bottom hand melanin to the cells
    around them, and it gathers over each nucleus like an umbrella, soaking up much of the sun's ultraviolet light. Not one
    of the family-tour trips, but it puts the Captain on the trophy wall's family collage. Flags skinArrive, skinOrderDone,
